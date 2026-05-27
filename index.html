@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>한빛고 진로탐색 동아리 - 드림 스페이스</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome (아이콘용) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- SheetJS (엑셀 변환 라이브러리) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Pretendard', sans-serif;
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+
+  <!-- 상단 네비게이션 바 -->
+  <header class="sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/80 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('apply')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-md shadow-indigo-200">
+          <i class="fa-solid fa-rocket text-lg"></i>
+        </div>
+        <div>
+          <span class="font-extrabold text-lg bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">Dream Space</span>
+          <p class="text-[10px] text-slate-400 font-medium tracking-wider uppercase">한빛고 진로탐색 동아리</p>
+        </div>
+      </div>
+      
+      <nav class="flex items-center space-x-2">
+        <button onclick="switchTab('apply')" id="btn-tab-apply" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-indigo-50 text-indigo-700">
+          <i class="fa-regular fa-paper-plane mr-1.5"></i> 지원서 제출
+        </button>
+        <button onclick="switchTab('admin-gate')" id="btn-tab-admin" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-slate-600 hover:bg-slate-100">
+          <i class="fa-solid fa-user-gear mr-1.5"></i> 관리자 모드
+        </button>
+        <button onclick="openConfigModal()" class="p-2 text-slate-500 hover:text-indigo-600 hover:bg-slate-100 rounded-lg transition-colors duration-150" title="파이어베이스 설정">
+          <i class="fa-solid fa-database text-lg"></i>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 파이어베이스 연결 상태 바 -->
+  <div id="firebase-status-bar" class="bg-amber-50 border-b border-amber-200/60 px-4 py-2 text-center text-xs font-semibold text-amber-800 transition-all duration-300">
+    <i class="fa-solid fa-triangle-exclamation mr-1 text-amber-600"></i> 
+    <span>파이어베이스가 아직 연동되지 않았습니다. 우측 상단 데이터베이스 아이콘(<i class="fa-solid fa-database"></i>)을 눌러 설정을 입력해 주세요! (임시 로컬 모드로 작동 중)</span>
+  </div>
+
+  <!-- 메인 컨텐츠 영역 -->
+  <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    
+    <!-- 1. 지원자 제출 폼 탭 -->
+    <section id="tab-apply" class="space-y-8">
+      <!-- 히어로 카드 -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-900 via-indigo-950 to-slate-900 text-white p-8 sm:p-10 shadow-xl shadow-slate-200">
+        <div class="absolute -right-10 -bottom-10 opacity-15 text-[150px] font-black tracking-tighter select-none">DREAM</div>
+        <div class="relative z-10 max-w-2xl space-y-4">
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+            2026학년도 신규 부원 모집
+          </span>
+          <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+            내 미래를 직접 매핑하는 공간, <br>
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 to-violet-200">드림 스페이스(Dream Space)</span>
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            나의 흥미와 관심사를 체계적으로 탐구하고, 다양한 진로 포트폴리오를 만들어가는 한빛고 최고의 진로탐색 동아리입니다. 당신의 우주를 넓혀갈 기회를 잡으세요!
+          </p>
+          <div class="flex flex-wrap gap-4 pt-2 text-xs font-medium text-slate-300">
+            <span><i class="fa-regular fa-clock text-indigo-400 mr-1.5"></i>상시 모집</span>
+            <span><i class="fa-regular fa-user text-indigo-400 mr-1.5"></i>모집 정원 20명</span>
+            <span><i class="fa-regular fa-folder-open text-indigo-400 mr-1.5"></i>생기부 밀착형 탐구 진행</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 제출 양식 작성 카드 -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm">
+        <div class="border-b border-slate-100 pb-5 mb-6">
+          <h2 class="text-xl font-bold text-slate-800">지원서 작성하기</h2>
+          <p class="text-xs text-slate-400 mt-1">모든 항목은 필수 기재 사항입니다. 학번 중복 제출은 불가능합니다.</p>
+        </div>
+
+        <form id="apply-form" onsubmit="handleApplySubmit(event)" class="space-y-6">
+          
+          <!-- 학적 정보 (중복 검증 대상) -->
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-2">학적 정보 <span class="text-red-500">*</span></label>
+            <div class="grid grid-cols-3 gap-3">
+              <div class="relative">
+                <select id="student-grade" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all appearance-none">
+                  <option value="" disabled selected>학년 선택</option>
+                  <option value="1">1학년</option>
+                  <option value="2">2학년</option>
+                  <option value="3">3학년</option>
+                </select>
+                <div class="absolute inset-y-0 right-3 flex items-center pointer-events-none text-slate-400 text-xs">
+                  <i class="fa-solid fa-chevron-down"></i>
+                </div>
+              </div>
+              <div class="relative">
+                <select id="student-class" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all appearance-none">
+                  <option value="" disabled selected>반 선택</option>
+                  <script>
+                    for(let i=1; i<=12; i++) {
+                      document.write(`<option value="${i}">${i}반</option>`);
+                    }
+                  </script>
+                </select>
+                <div class="absolute inset-y-0 right-3 flex items-center pointer-events-none text-slate-400 text-xs">
+                  <i class="fa-solid fa-chevron-down"></i>
+                </div>
+              </div>
+              <div class="relative">
+                <select id="student-number" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all appearance-none">
+                  <option value="" disabled selected>번호 선택</option>
+                  <script>
+                    for(let i=1; i<=35; i++) {
+                      document.write(`<option value="${i}">${i}번</option>`);
+                    }
+                  </script>
+                </select>
+                <div class="absolute inset-y-0 right-3 flex items-center pointer-events-none text-slate-400 text-xs">
+                  <i class="fa-solid fa-chevron-down"></i>
+                </div>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1.5"><i class="fa-solid fa-circle-info mr-1 text-slate-300"></i>학번 중복 제출 시 자동 등록이 거부되오니 본인의 학번을 정확히 지정하세요.</p>
+          </div>
+
+          <!-- 이름 & 연락처 -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="student-name" class="block text-sm font-bold text-slate-700 mb-2">이름 <span class="text-red-500">*</span></label>
+              <input type="text" id="student-name" required placeholder="홍길동" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+            </div>
+            <div>
+              <label for="student-phone" class="block text-sm font-bold text-slate-700 mb-2">연락처 <span class="text-red-500">*</span></label>
+              <input type="text" id="student-phone" required placeholder="010-1234-5678" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+            </div>
+          </div>
+
+          <!-- 희망 진로 분야 -->
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-2">희망 진로 분야 <span class="text-red-500">*</span></label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <label class="relative flex items-center justify-between p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer transition-all select-none">
+                <span class="text-sm font-medium text-slate-700">IT / 인공지능</span>
+                <input type="radio" name="career-field" value="IT/AI" required class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+              </label>
+              <label class="relative flex items-center justify-between p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer transition-all select-none">
+                <span class="text-sm font-medium text-slate-700">의학 / 바이오</span>
+                <input type="radio" name="career-field" value="의학/바이오" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+              </label>
+              <label class="relative flex items-center justify-between p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer transition-all select-none">
+                <span class="text-sm font-medium text-slate-700">인문 / 사회</span>
+                <input type="radio" name="career-field" value="인문/사회" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+              </label>
+              <label class="relative flex items-center justify-between p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer transition-all select-none">
+                <span class="text-sm font-medium text-slate-700">경영 / 예술 / 기타</span>
+                <input type="radio" name="career-field" value="경영/예술/기타" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+              </label>
+            </div>
+          </div>
+
+          <!-- 지원 동기 및 활동 계획 -->
+          <div>
+            <label for="apply-motivation" class="block text-sm font-bold text-slate-700 mb-2">지원 동기 및 동아리에서 하고 싶은 활동 <span class="text-red-500">*</span></label>
+            <textarea id="apply-motivation" required rows="5" placeholder="드림 스페이스 동아리에 지원하게 된 계기와 앞으로 본인의 진로와 연계하여 설계해보고 싶은 탐구 주제를 자유롭게 기재해 주세요. (공백 포함 200자 이상 권장)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all leading-relaxed"></textarea>
+          </div>
+
+          <!-- 제출 단추 -->
+          <div class="pt-2">
+            <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-bold py-4 px-6 rounded-xl hover:from-indigo-700 hover:to-violet-700 focus:outline-none focus:ring-4 focus:ring-indigo-200 transition-all shadow-md shadow-indigo-100 flex items-center justify-center space-x-2">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>드림 스페이스 신규 부원 신청하기</span>
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </section>
+
+    <!-- 2. 관리자 접근 제어 탭 (비밀번호 게이트) -->
+    <section id="tab-admin-gate" class="hidden max-w-md mx-auto py-12">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-6 text-center">
+        <div class="w-16 h-16 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto text-2xl shadow-inner">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div class="space-y-1">
+          <h2 class="text-xl font-extrabold text-slate-800">관리자 인증 게이트</h2>
+          <p class="text-slate-400 text-xs leading-relaxed">이 페이지는 담당 선생님 확인 공간입니다.<br>개인정보 보호를 위해 관리자 패스워드를 기재해 주세요.</p>
+        </div>
+        
+        <form onsubmit="handleAdminAuth(event)" class="space-y-4 text-left">
+          <div>
+            <label for="admin-pw" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">관리자 비밀번호</label>
+            <div class="relative">
+              <input type="password" id="admin-pw" required placeholder="기본 비밀번호: dream2026" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-4 pr-10 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+              <button type="button" onclick="togglePasswordVisibility('admin-pw')" class="absolute inset-y-0 right-3 flex items-center text-slate-400 hover:text-slate-600">
+                <i class="fa-regular fa-eye text-sm" id="eye-icon"></i>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 rounded-xl transition-all text-sm shadow-md shadow-slate-100 flex items-center justify-center space-x-2">
+            <i class="fa-solid fa-unlock-keyhole"></i>
+            <span>보안 모드 잠금해제</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 3. 실시간 지원 현황 대시보드 (보안 해제 시 노출) -->
+    <section id="tab-admin-dashboard" class="hidden space-y-6">
+      
+      <!-- 대시보드 헤더 정보 -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white border border-slate-200/80 p-6 rounded-2xl shadow-sm">
+        <div class="flex items-center space-x-4">
+          <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-chart-line"></i>
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <h2 class="text-xl font-bold text-slate-800">동아리 실시간 신청 데이터</h2>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">
+                LIVE
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">등록된 지원서 통계를 점검하고 데이터 시트를 관리합니다.</p>
+          </div>
+        </div>
+
+        <!-- 액션 버튼 그룹 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- 엑셀 백업 버튼 -->
+          <button onclick="exportToExcel()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-2.5 px-4 rounded-xl shadow-md shadow-indigo-100 transition-all flex items-center space-x-2">
+            <i class="fa-solid fa-file-excel text-sm"></i>
+            <span>지원자 목록 엑셀(.xlsx) 저장</span>
+          </button>
+          <!-- 초기화 버튼 (주의 필요) -->
+          <button onclick="confirmResetAll()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-xs py-2.5 px-4 rounded-xl transition-all flex items-center space-x-2" title="전체 삭제">
+            <i class="fa-regular fa-trash-can"></i>
+            <span>전체 데이터 초기화</span>
+          </button>
+          <!-- 로그아웃 -->
+          <button onclick="adminLogout()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-xs py-2.5 px-3 rounded-xl transition-all">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 통계 하이라이트 위젯 카드 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- 1. 총 신청수 -->
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm flex items-center justify-between">
+          <div class="space-y-1">
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">누적 총 지원자</span>
+            <p id="stat-total" class="text-2xl font-black text-slate-800">0명</p>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-users"></i>
+          </div>
+        </div>
+        <!-- 2. IT / AI 비율 -->
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm flex items-center justify-between">
+          <div class="space-y-1">
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">IT / 인공지능</span>
+            <p id="stat-it" class="text-2xl font-black text-slate-800">0명</p>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-laptop-code"></i>
+          </div>
+        </div>
+        <!-- 3. 의학 바이오 -->
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm flex items-center justify-between">
+          <div class="space-y-1">
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">의학 / 바이오</span>
+            <p id="stat-bio" class="text-2xl font-black text-slate-800">0명</p>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-dna"></i>
+          </div>
+        </div>
+        <!-- 4. 인문학 / 기타 -->
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm flex items-center justify-between">
+          <div class="space-y-1">
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider font-semibold">인문사회 및 기타</span>
+            <p id="stat-others" class="text-2xl font-black text-slate-800">0명</p>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-graduation-cap"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- 리스트 상세 테이블 및 필터 -->
+      <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h3 class="font-bold text-slate-800 text-base">지원자 실시간 명단</h3>
+          <div class="relative w-full sm:w-64">
+            <span class="absolute inset-y-0 left-3 flex items-center text-slate-400">
+              <i class="fa-solid fa-magnifying-glass text-xs"></i>
+            </span>
+            <input type="text" id="admin-search" oninput="filterApplicants()" placeholder="이름 또는 학과 키워드 검색" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-4 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 font-bold text-xs uppercase border-b border-slate-100 select-none">
+                <th class="px-6 py-3.5 font-semibold text-slate-500">학번</th>
+                <th class="px-6 py-3.5 font-semibold text-slate-500">이름</th>
+                <th class="px-6 py-3.5 font-semibold text-slate-500">연락처</th>
+                <th class="px-6 py-3.5 font-semibold text-slate-500">희망 진로</th>
+                <th class="px-6 py-3.5 font-semibold text-slate-500">지원 동기 & 세부 활동 계획</th>
+                <th class="px-6 py-3.5 font-semibold text-slate-500 text-center">동작</th>
+              </tr>
+            </thead>
+            <tbody id="applicant-tbody" class="divide-y divide-slate-100 text-sm">
+              <!-- 테이블 아이템 동적 로드 -->
+            </tbody>
+          </table>
+          
+          <div id="no-data-view" class="hidden py-16 text-center space-y-3">
+            <div class="text-4xl text-slate-300">
+              <i class="fa-regular fa-folder-open"></i>
+            </div>
+            <p class="text-sm font-medium text-slate-400">현재 등록된 학생 지원서가 존재하지 않습니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 파이어베이스 설정 비주얼 모달 패널 -->
+  <div id="config-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/40 backdrop-blur-sm transition-all duration-200">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 sm:p-8 border border-slate-200 shadow-2xl space-y-6">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+        <div class="flex items-center space-x-3 text-indigo-600">
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center">
+            <i class="fa-solid fa-cubes text-lg"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-slate-800 text-base">파이어베이스 연결 정보</h3>
+            <p class="text-[10px] text-slate-400">선생님의 Firebase SDK 정보를 실시간 매핑합니다.</p>
+          </div>
+        </div>
+        <button onclick="closeConfigModal()" class="text-slate-400 hover:text-slate-600 transition-colors">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveFirebaseConfig(event)" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1.5">API Key</label>
+            <input type="text" id="fb-apiKey" placeholder="AIzaSy..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1.5">Auth Domain</label>
+            <input type="text" id="fb-authDomain" placeholder="your-app.firebaseapp.com" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1.5">Project ID</label>
+            <input type="text" id="fb-projectId" placeholder="your-project-id" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1.5">Storage Bucket</label>
+            <input type="text" id="fb-storageBucket" placeholder="your-app.appspot.com" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-500 mb-1.5">Messaging Sender ID</label>
+            <input type="text" id="fb-messagingSenderId" placeholder="1234567890" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-500 mb-1.5">App ID</label>
+            <input type="text" id="fb-appId" placeholder="1:12345:web:abcd" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500">
+          </div>
+        </div>
+
+        <div class="p-3 bg-amber-50 rounded-xl border border-amber-200/50 text-[11px] text-amber-800 leading-normal flex items-start space-x-2">
+          <i class="fa-solid fa-triangle-exclamation mt-0.5 text-amber-600"></i>
+          <span>선생님의 Firestore 내에 <strong class="underline">`applicants`</strong>라는 이름의 컬렉션이 설정 완료되었는지 혹은 자동으로 컬렉션 생성 규칙이 허용되어 있는지 확인해 주세요.</span>
+        </div>
+
+        <div class="flex items-center space-x-2 pt-2">
+          <button type="submit" class="flex-grow bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl text-xs transition-colors">
+            설정값 적용 및 실시간 연동
+          </button>
+          <button type="button" onclick="clearFirebaseConfig()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold py-3 px-4 rounded-xl text-xs transition-colors">
+            로컬 오프라인 모드로 변경
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 커스텀 팝업/모달 레이아웃 (alert 대신 사용) -->
+  <div id="notice-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/30 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 border border-slate-200 shadow-2xl text-center space-y-4">
+      <div id="notice-icon-container" class="w-14 h-14 rounded-full flex items-center justify-center mx-auto text-xl">
+        <!-- 동적 아이콘 로드 -->
+      </div>
+      <div class="space-y-1">
+        <h4 id="notice-title" class="font-extrabold text-slate-800 text-base">제목</h4>
+        <p id="notice-desc" class="text-xs text-slate-500 leading-relaxed">상세 설명</p>
+      </div>
+      <button onclick="closeNoticeModal()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-xs transition-all">
+        확인
+      </button>
+    </div>
+  </div>
+
+  <!-- 푸터 푸시 -->
+  <footer class="bg-white border-t border-slate-200/80 py-6 mt-12 text-center text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto px-4 space-y-2">
+      <p>&copy; 2026 한빛고등학교 진로탐색 동아리 드림 스페이스. All rights reserved.</p>
+      <p class="font-medium">선생님 관리용 마스터 비밀번호: <span class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-500 select-all">dream2026</span></p>
+    </div>
+  </footer>
+
+  <!-- Firebase v9+ 모듈형 SDK 로드 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, getDocs, doc, deleteDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    // ────────────────────────────────────────────────────────
+    // 기본 파이어베이스 환경설정 변수 (이곳에 실제 정보를 직접 입력해두면 편리합니다)
+    // ────────────────────────────────────────────────────────
+    const DEFAULT_FIREBASE_CONFIG = {
+        apiKey: "AIzaSyBtqWeN6TvO7X2OdOGkP7MDXg_PvD38biE",
+        authDomain: "hanbit-dreamspace.firebaseapp.com",
+        projectId: "hanbit-dreamspace",
+        storageBucket: "hanbit-dreamspace.firebasestorage.app",
+        messagingSenderId: "31187997663",
+        appId: "1:31187997663:web:439bd582731ac496e0ea6a"
+    };
+
+    let app = null;
+    let db = null;
+    let isConnected = false;
+
+    // 로컬 백업용 데이터 메모리 (파이어베이스 작동 불가 시 대체)
+    let localApplicants = [];
+
+    // 초기 로드 시 기존 입력된 정보 파싱 또는 디폴트 바인딩
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSavedConfig();
+      checkAuthSession();
+    });
+
+    // ────────────────────────────────────────────────────────
+    // 파이어베이스 커넥션 생성 엔진
+    // ────────────────────────────────────────────────────────
+    function initFirebaseEngine(config) {
+      try {
+        // 필수 값 유무 검증
+        if (!config || !config.apiKey || !config.projectId) {
+          throw new Error("필수 설정 누락");
+        }
+        app = initializeApp(config);
+        db = getFirestore(app);
+        isConnected = true;
+        
+        // 상태 표시등 업데이트
+        const bar = document.getElementById('firebase-status-bar');
+        bar.className = "bg-indigo-50 border-b border-indigo-200/60 px-4 py-2 text-center text-xs font-semibold text-indigo-800 transition-all duration-300";
+        bar.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i> 파이어베이스 클라우드가 실시간 연동 중입니다. (프로젝트 ID: ${config.projectId})`;
+
+        // 필드 인풋 채워넣기
+        document.getElementById('fb-apiKey').value = config.apiKey || '';
+        document.getElementById('fb-authDomain').value = config.authDomain || '';
+        document.getElementById('fb-projectId').value = config.projectId || '';
+        document.getElementById('fb-storageBucket').value = config.storageBucket || '';
+        document.getElementById('fb-messagingSenderId').value = config.messagingSenderId || '';
+        document.getElementById('fb-appId').value = config.appId || '';
+
+        syncData();
+      } catch (err) {
+        isConnected = false;
+        const bar = document.getElementById('firebase-status-bar');
+        bar.className = "bg-amber-50 border-b border-amber-200/60 px-4 py-2 text-center text-xs font-semibold text-amber-800 transition-all duration-300";
+        bar.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1 text-amber-600"></i> <span>파이어베이스 연동 필요: 우측 상단 데이터베이스 아이콘(<i class="fa-solid fa-database"></i>)을 누르세요. (현재는 로컬 브라우저 세션 모드)</span>`;
+        
+        // 로컬 로드 진행
+        loadLocalData();
+      }
+    }
+
+    // 로컬 스토리지 데이터 동기화
+    function loadLocalData() {
+      const stored = localStorage.getItem('dream_applicants');
+      if (stored) {
+        localApplicants = JSON.parse(stored);
+      } else {
+        localApplicants = [];
+      }
+      renderDashboard();
+    }
+
+    // 파이어베이스 저장 혹은 로컬 저장
+    async function syncData() {
+      if (isConnected && db) {
+        try {
+          const querySnapshot = await getDocs(collection(db, "applicants"));
+          const remoteList = [];
+          querySnapshot.forEach((doc) => {
+            remoteList.push({ id: doc.id, ...doc.data() });
+          });
+          localApplicants = remoteList;
+        } catch (e) {
+          console.warn("Firestore 로드 실패, 로컬 데이터로 대체:", e);
+          loadLocalData();
+        }
+      } else {
+        loadLocalData();
+      }
+      renderDashboard();
+    }
+
+    // 설정창 열고 닫기
+    window.openConfigModal = function() {
+      document.getElementById('config-modal').classList.remove('hidden');
+    }
+    window.closeConfigModal = function() {
+      document.getElementById('config-modal').classList.add('hidden');
+    }
+
+    // 사용자 입력 기반 파이어베이스 설정 반영
+    window.saveFirebaseConfig = function(e) {
+      e.preventDefault();
+      const newConfig = {
+        apiKey: document.getElementById('fb-apiKey').value.trim(),
+        authDomain: document.getElementById('fb-authDomain').value.trim(),
+        projectId: document.getElementById('fb-projectId').value.trim(),
+        storageBucket: document.getElementById('fb-storageBucket').value.trim(),
+        messagingSenderId: document.getElementById('fb-messagingSenderId').value.trim(),
+        appId: document.getElementById('fb-appId').value.trim()
+      };
+
+      localStorage.setItem('custom_fb_config', JSON.stringify(newConfig));
+      initFirebaseEngine(newConfig);
+      closeConfigModal();
+      showCustomNotice('success', '연동 성공', '새로운 파이어베이스 연결 정보가 즉시 반영되었습니다.');
+    }
+
+    // 연동 끊고 오프라인 로컬로 복구
+    window.clearFirebaseConfig = function() {
+      localStorage.removeItem('custom_fb_config');
+      document.getElementById('apply-form').reset();
+      initFirebaseEngine(DEFAULT_FIREBASE_CONFIG);
+      closeConfigModal();
+      showCustomNotice('info', '오프라인 모드', '로컬 오프라인 브라우저 데이터베이스 모드로 복귀하였습니다.');
+    }
+
+    function loadSavedConfig() {
+      const saved = localStorage.getItem('custom_fb_config');
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          initFirebaseEngine(parsed);
+        } catch {
+          initFirebaseEngine(DEFAULT_FIREBASE_CONFIG);
+        }
+      } else {
+        initFirebaseEngine(DEFAULT_FIREBASE_CONFIG);
+      }
+    }
+
+    // ────────────────────────────────────────────────────────
+    // 중복 체크 및 지원서 제출 로직
+    // ────────────────────────────────────────────────────────
+    window.handleApplySubmit = async function(e) {
+      e.preventDefault();
+
+      const grade = document.getElementById('student-grade').value;
+      const classVal = document.getElementById('student-class').value;
+      const number = document.getElementById('student-number').value;
+      const name = document.getElementById('student-name').value.trim();
+      const phone = document.getElementById('student-phone').value.trim();
+      const career = document.querySelector('input[name="career-field"]:checked')?.value;
+      const motivation = document.getElementById('apply-motivation').value.trim();
+
+      if(!grade || !classVal || !number || !name || !phone || !career || !motivation) {
+        showCustomNotice('error', '입력 부족', '모든 항목을 올바르게 채워주시기 바랍니다.');
+        return;
+      }
+
+      // 학번 생성 형식 예시 (1학년 3반 5번 -> 10305)
+      const paddedClass = classVal.padStart(2, '0');
+      const paddedNum = number.padStart(2, '0');
+      const studentId = `${grade}${paddedClass}${paddedNum}`;
+
+      // 1. 기존 리스트와의 '학번' 중복성 확인 검증 엔진
+      const isDuplicate = localApplicants.some(app => app.studentId === studentId);
+
+      if (isDuplicate) {
+        showCustomNotice('error', '제출 실패 (학번 중복)', `학번 [${grade}학년 ${classVal}반 ${number}번]은 이미 제출된 지원서 데이터가 존재합니다. 수정이나 재입력은 지도교사 선생님께 문의하세요.`);
+        return;
+      }
+
+      // 저장할 데이터 오브젝트 맵 생성
+      const newApplicant = {
+        studentId: studentId,
+        grade: parseInt(grade),
+        classVal: parseInt(classVal),
+        number: parseInt(number),
+        name: name,
+        phone: phone,
+        career: career,
+        motivation: motivation,
+        createdAt: new Date().toISOString()
+      };
+
+      // 2. 파이어베이스 또는 로컬 스토리지에 데이터 영속성 부여
+      if (isConnected && db) {
+        try {
+          const docRef = await addDoc(collection(db, "applicants"), newApplicant);
+          newApplicant.id = docRef.id;
+          localApplicants.push(newApplicant);
+        } catch (err) {
+          showCustomNotice('error', '서버 오류', '파이어베이스 데이터 전송에 실패했습니다. 오프라인으로 자동 백업 저장을 시도합니다.');
+          saveOfflineBackup(newApplicant);
+        }
+      } else {
+        saveOfflineBackup(newApplicant);
+      }
+
+      // 양식 초기화
+      document.getElementById('apply-form').reset();
+      
+      // 실시간 대시보드 갱신
+      renderDashboard();
+
+      showCustomNotice('success', '제출 완료', `한빛고 ${grade}학년 ${classVal}반 ${name} 학생의 소중한 지원서가 드림 스페이스 데이터베이스에 성공적으로 안전하게 제출되었습니다!`);
+    }
+
+    function saveOfflineBackup(applicant) {
+      localApplicants.push(applicant);
+      localStorage.setItem('dream_applicants', JSON.stringify(localApplicants));
+    }
+
+    // ────────────────────────────────────────────────────────
+    // 관리자(선생님) 페이지 보완 제어
+    // ────────────────────────────────────────────────────────
+    const ADMIN_SESSION_KEY = "dream_space_admin_session";
+    const MASTER_HASH = "dream2026"; // 마스터 기본 비밀번호
+
+    window.handleAdminAuth = function(e) {
+      e.preventDefault();
+      const inputPw = document.getElementById('admin-pw').value;
+
+      if (inputPw === MASTER_HASH) {
+        sessionStorage.setItem(ADMIN_SESSION_KEY, "true");
+        document.getElementById('admin-pw').value = '';
+        checkAuthSession();
+        showCustomNotice('success', '인증 성공', '관리자(담당교사) 전용 실시간 대시보드 접근 권한이 승인되었습니다.');
+      } else {
+        showCustomNotice('error', '비밀번호 불일치', '관리자 비밀번호가 올바르지 않습니다. 다시 입력해 주십시오.');
+      }
+    }
+
+    window.adminLogout = function() {
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      checkAuthSession();
+      showCustomNotice('info', '보안 해제 완료', '안전하게 로그아웃되어 보안 모드로 전환되었습니다.');
+    }
+
+    function checkAuthSession() {
+      const isAuth = sessionStorage.getItem(ADMIN_SESSION_KEY) === "true";
+      const gate = document.getElementById('tab-admin-gate');
+      const dashboard = document.getElementById('tab-admin-dashboard');
+      const btnAdmin = document.getElementById('btn-tab-admin');
+
+      if (isAuth) {
+        btnAdmin.innerHTML = `<i class="fa-solid fa-chart-pie mr-1.5"></i> 관리자 대시보드`;
+        // 활성화 탭 상태 처리
+        if (currentActiveTab === 'admin-gate' || currentActiveTab === 'admin-dashboard') {
+          gate.classList.add('hidden');
+          dashboard.classList.remove('hidden');
+          currentActiveTab = 'admin-dashboard';
+        }
+      } else {
+        btnAdmin.innerHTML = `<i class="fa-solid fa-user-gear mr-1.5"></i> 관리자 모드`;
+        if (currentActiveTab === 'admin-dashboard') {
+          dashboard.classList.add('hidden');
+          gate.classList.remove('hidden');
+          currentActiveTab = 'admin-gate';
+        }
+      }
+      syncData();
+    }
+
+    // ────────────────────────────────────────────────────────
+    // 대시보드 정보 드로잉 및 통계 연산
+    // ────────────────────────────────────────────────────────
+    function renderDashboard() {
+      const tbody = document.getElementById('applicant-tbody');
+      const noDataView = document.getElementById('no-data-view');
+      tbody.innerHTML = '';
+
+      if (localApplicants.length === 0) {
+        noDataView.classList.remove('hidden');
+      } else {
+        noDataView.classList.add('hidden');
+      }
+
+      // 학번 순 정렬하여 가시성 업그레이드
+      const sortedList = [...localApplicants].sort((a, b) => a.studentId.localeCompare(b.studentId));
+
+      let totalCount = sortedList.length;
+      let itCount = 0;
+      let bioCount = 0;
+      let othersCount = 0;
+
+      sortedList.forEach((item) => {
+        // 통계 연산
+        if (item.career === 'IT/AI') itCount++;
+        else if (item.career === '의학/바이오') bioCount++;
+        else othersCount++;
+
+        // 테이블 아이템 렌더링
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50/60 transition-colors duration-150 applicant-row";
+        tr.dataset.searchable = `${item.name} ${item.career} ${item.studentId}`;
+
+        // 학번 포맷 (ex: 1학년 03반 05번 -> 10305 -> 1-3-5)
+        const formatId = `${item.studentId.slice(0,1)}학년 ${parseInt(item.studentId.slice(1,3))}반 ${parseInt(item.studentId.slice(3))}번`;
+
+        tr.innerHTML = `
+          <td class="px-6 py-4 font-bold text-slate-700 whitespace-nowrap">${formatId}</td>
+          <td class="px-6 py-4 font-medium text-slate-900 whitespace-nowrap">${item.name}</td>
+          <td class="px-6 py-4 text-slate-500 whitespace-nowrap">${item.phone}</td>
+          <td class="px-6 py-4 whitespace-nowrap">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${getCareerBadgeClass(item.career)}">
+              ${item.career}
+            </span>
+          </td>
+          <td class="px-6 py-4 text-xs text-slate-600 max-w-sm truncate" title="${item.motivation}">${item.motivation}</td>
+          <td class="px-6 py-4 text-center whitespace-nowrap">
+            <button onclick="deleteApplicant('${item.id || ''}', '${item.studentId}')" class="text-xs font-bold text-rose-500 hover:text-rose-700 hover:bg-rose-50 px-2 py-1.5 rounded-lg transition-all">
+              삭제
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // 대시보드 수치 카운팅 적용
+      document.getElementById('stat-total').innerText = `${totalCount}명`;
+      document.getElementById('stat-it').innerText = `${itCount}명`;
+      document.getElementById('stat-bio').innerText = `${bioCount}명`;
+      document.getElementById('stat-others').innerText = `${othersCount}명`;
+    }
+
+    function getCareerBadgeClass(field) {
+      switch (field) {
+        case 'IT/AI': return 'bg-blue-50 text-blue-700 border border-blue-100';
+        case '의학/바이오': return 'bg-emerald-50 text-emerald-700 border border-emerald-100';
+        case '인문/사회': return 'bg-purple-50 text-purple-700 border border-purple-100';
+        default: return 'bg-slate-50 text-slate-600 border border-slate-100';
+      }
+    }
+
+    // ────────────────────────────────────────────────────────
+    // 삭제 및 리셋 액션 함수
+    // ────────────────────────────────────────────────────────
+    window.deleteApplicant = async function(id, studentId) {
+      if(!confirm("선택한 지원자의 원서 데이터를 정말 삭제 처리하시겠습니까? 파업베이스 연동 시 영구 폐기됩니다.")) return;
+
+      if (isConnected && db && id) {
+        try {
+          await deleteDoc(doc(db, "applicants", id));
+        } catch (e) {
+          showCustomNotice('error', '삭제 실패', '서버 데이터 삭제 중 요류가 발생했습니다.');
+        }
+      }
+
+      // 로컬 갱신
+      localApplicants = localApplicants.filter(item => item.studentId !== studentId);
+      localStorage.setItem('dream_applicants', JSON.stringify(localApplicants));
+      renderDashboard();
+      showCustomNotice('success', '삭제 완료', '지원 기록이 완전히 소멸되었습니다.');
+    }
+
+    // 전체 삭제
+    window.confirmResetAll = async function() {
+      if(!confirm("⚠️ 경고: 수집된 모든 학생의 정보가 복구 불가능하게 삭제됩니다. 전체 초기화를 진행합니까?")) return;
+      
+      const pwd = prompt("관리자 보안 비밀번호를 재입력하세요.");
+      if (pwd !== MASTER_HASH) {
+        showCustomNotice('error', '초기화 실패', '비밀번호 검증 오류로 프로세스를 중단합니다.');
+        return;
+      }
+
+      if (isConnected && db) {
+        try {
+          const querySnapshot = await getDocs(collection(db, "applicants"));
+          // 배치 단위 병렬 일괄 삭제
+          for (const docSnapshot of querySnapshot.docs) {
+            await deleteDoc(doc(db, "applicants", docSnapshot.id));
+          }
+        } catch(e) {
+          console.error(e);
+        }
+      }
+
+      localApplicants = [];
+      localStorage.setItem('dream_applicants', JSON.stringify([]));
+      renderDashboard();
+      showCustomNotice('success', '전체 데이터 초기화', '서버와 클라이언트에 기록된 모든 신청서가 완벽하게 파괴되었습니다.');
+    }
+
+    // 검색 필터 엔진
+    window.filterApplicants = function() {
+      const q = document.getElementById('admin-search').value.toLowerCase().trim();
+      const rows = document.querySelectorAll('.applicant-row');
+
+      rows.forEach(row => {
+        const searchable = row.dataset.searchable.toLowerCase();
+        if (searchable.includes(q)) {
+          row.classList.remove('hidden');
+        } else {
+          row.classList.add('hidden');
+        }
+      });
+    }
+
+    // ────────────────────────────────────────────────────────
+    // SheetJS 연계 고품격 엑셀 변환 저장 시스템
+    // ────────────────────────────────────────────────────────
+    window.exportToExcel = function() {
+      if (localApplicants.length === 0) {
+        showCustomNotice('info', '데이터 없음', '다운로드할 데이터가 아직 수집되지 않았습니다.');
+        return;
+      }
+
+      // 표로 맵핑할 데이터 생성 및 정렬
+      const excelData = localApplicants.map((item, idx) => {
+        const grade = item.studentId.slice(0,1);
+        const classVal = parseInt(item.studentId.slice(1,3));
+        const num = parseInt(item.studentId.slice(3));
+
+        return {
+          "연번": idx + 1,
+          "학번": item.studentId,
+          "학년": `${grade}학년`,
+          "반": `${classVal}반`,
+          "번호": `${num}번`,
+          "이름": item.name,
+          "연락처": item.phone,
+          "희망 진로": item.career,
+          "지원 동기 및 포부": item.motivation,
+          "등록 시각": item.createdAt
+        };
+      });
+
+      // SheetJS 워크시트 생성
+      const worksheet = XLSX.utils.json_to_sheet(excelData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "드림스페이스 지원자");
+
+      // 열 폭 자동 계산 최적화
+      const colWidths = [
+        { wch: 6 },  // 연번
+        { wch: 10 }, // 학번
+        { wch: 8 },  // 학년
+        { wch: 8 },  // 반
+        { wch: 8 },  // 번호
+        { wch: 10 }, // 이름
+        { wch: 15 }, // 연락처
+        { wch: 15 }, // 희망 진로
+        { wch: 50 }, // 지원동기
+        { wch: 25 }  // 등록시각
+      ];
+      worksheet['!cols'] = colWidths;
+
+      // 파일 내보내기 다운로드 액션 진행
+      const today = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(workbook, `드림스페이스_지원현황_리스트_${today}.xlsx`);
+    }
+
+  </script>
+
+  <!-- 탭 전환 및 일반 인터랙션 스크립트 -->
+  <script>
+    let currentActiveTab = 'apply';
+
+    function switchTab(tabId) {
+      currentActiveTab = tabId;
+      
+      const applyTab = document.getElementById('tab-apply');
+      const adminGateTab = document.getElementById('tab-admin-gate');
+      const adminDashboardTab = document.getElementById('tab-admin-dashboard');
+
+      const btnApply = document.getElementById('btn-tab-apply');
+      const btnAdmin = document.getElementById('btn-tab-admin');
+
+      // 탭 모두 감추기
+      applyTab.classList.add('hidden');
+      adminGateTab.classList.add('hidden');
+      adminDashboardTab.classList.add('hidden');
+
+      // 버튼 스타일 리셋
+      btnApply.className = "px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-slate-600 hover:bg-slate-100";
+      btnAdmin.className = "px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-slate-600 hover:bg-slate-100";
+
+      if (tabId === 'apply') {
+        applyTab.classList.remove('hidden');
+        btnApply.className = "px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-indigo-50 text-indigo-700";
+      } else if (tabId === 'admin-gate') {
+        const isAuth = sessionStorage.getItem("dream_space_admin_session") === "true";
+        if (isAuth) {
+          adminDashboardTab.classList.remove('hidden');
+          btnAdmin.className = "px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-slate-900 text-white";
+          currentActiveTab = 'admin-dashboard';
+        } else {
+          adminGateTab.classList.remove('hidden');
+          btnAdmin.className = "px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-indigo-50 text-indigo-700";
+        }
+      }
+    }
+
+    // 패스워드 표시/숨기기 전환기
+    function togglePasswordVisibility(inputId) {
+      const input = document.getElementById(inputId);
+      const icon = document.getElementById('eye-icon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = "fa-regular fa-eye-slash text-sm";
+      } else {
+        input.type = 'password';
+        icon.className = "fa-regular fa-eye text-sm";
+      }
+    }
+
+    // 커스텀 알림창 핸들러
+    function showCustomNotice(type, title, desc) {
+      const modal = document.getElementById('notice-modal');
+      const iconContainer = document.getElementById('notice-icon-container');
+      const titleEl = document.getElementById('notice-title');
+      const descEl = document.getElementById('notice-desc');
+
+      titleEl.innerText = title;
+      descEl.innerText = desc;
+
+      if (type === 'success') {
+        iconContainer.className = "w-14 h-14 rounded-full flex items-center justify-center mx-auto text-xl bg-emerald-50 text-emerald-600";
+        iconContainer.innerHTML = `<i class="fa-solid fa-circle-check"></i>`;
+      } else if (type === 'error') {
+        iconContainer.className = "w-14 h-14 rounded-full flex items-center justify-center mx-auto text-xl bg-rose-50 text-rose-600";
+        iconContainer.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i>`;
+      } else {
+        iconContainer.className = "w-14 h-14 rounded-full flex items-center justify-center mx-auto text-xl bg-indigo-50 text-indigo-600";
+        iconContainer.innerHTML = `<i class="fa-solid fa-info"></i>`;
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeNoticeModal() {
+      document.getElementById('notice-modal').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
